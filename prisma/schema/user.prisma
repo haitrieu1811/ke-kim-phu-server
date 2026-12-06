@@ -5,6 +5,7 @@ model User {
   name                String
   posts               Post[]
   products            Product[]
+  refreshTokens       RefreshToken[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   productTranslations ProductTranslation[]

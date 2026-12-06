@@ -1,0 +1,9 @@
+model RefreshToken {
+  token     String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt], name: "idx_refresh_token_expires_at")
+}
