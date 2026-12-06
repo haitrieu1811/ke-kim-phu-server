@@ -1,15 +1,7 @@
-import {
-  Injectable,
-  UnauthorizedException,
-  UnprocessableEntityException,
-} from '@nestjs/common'
+import { Injectable, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common'
 
 import { AuthRepo } from 'src/routes/auth/auth.repo.js'
-import {
-  LoginBodyType,
-  LogoutBodyType,
-  RefreshTokenBodyType,
-} from 'src/routes/auth/auth.schema.js'
+import { LoginBodyType, LogoutBodyType, RefreshTokenBodyType } from 'src/routes/auth/auth.schema.js'
 import { HashingService } from 'src/shared/services/hashing.service.js'
 import { TokenService } from 'src/shared/services/token.service.js'
 
@@ -27,20 +19,17 @@ export class AuthService {
       throw new UnprocessableEntityException([
         {
           field: 'username',
-          message: 'Tên tài khoản hoặc mật khẩu không chính xác',
+          message: 'Tên tài khoản không tồn tại',
         },
       ])
     }
 
-    const isPasswordValid = await this.hashingService.compare(
-      body.password,
-      user.password,
-    )
+    const isPasswordValid = await this.hashingService.compare(body.password, user.password)
     if (!isPasswordValid) {
       throw new UnprocessableEntityException([
         {
           field: 'password',
-          message: 'Tên tài khoản hoặc mật khẩu không chính xác',
+          message: 'Mật khẩu không chính xác',
         },
       ])
     }
@@ -50,8 +39,7 @@ export class AuthService {
       this.tokenService.signRefreshToken({ userId: user.id }),
     ])
 
-    const decodedRefreshToken =
-      await this.tokenService.verifyRefreshToken(refreshToken)
+    const decodedRefreshToken = await this.tokenService.verifyRefreshToken(refreshToken)
     await this.authRepo.createRefreshToken({
       token: refreshToken,
       userId: user.id,
@@ -75,9 +63,7 @@ export class AuthService {
       ])
 
       if (!storedToken) {
-        throw new UnauthorizedException(
-          'Refresh token đã bị thu hồi hoặc không tồn tại',
-        )
+        throw new UnauthorizedException('Refresh token đã bị thu hồi hoặc không tồn tại')
       }
 
       const user = await this.authRepo.findUserById(decoded.userId)
@@ -107,9 +93,7 @@ export class AuthService {
       if (error instanceof UnauthorizedException) {
         throw error
       }
-      throw new UnauthorizedException(
-        'Refresh token không hợp lệ hoặc đã hết hạn',
-      )
+      throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã hết hạn')
     }
   }
 
@@ -121,9 +105,7 @@ export class AuthService {
         message: 'Đăng xuất thành công',
       }
     } catch {
-      throw new UnauthorizedException(
-        'Refresh token không hợp lệ hoặc đã đăng xuất',
-      )
+      throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã đăng xuất')
     }
   }
 }
