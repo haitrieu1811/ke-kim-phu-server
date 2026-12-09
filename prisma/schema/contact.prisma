@@ -1,0 +1,11 @@
+model ContactRequest {
+  id                 Int      @id @default(autoincrement())
+  fullName           String
+  phone              String
+  email              String?
+  interestedProducts String   // JSON array string of selected product labels/ids
+  note               String?
+  isRead             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

@@ -1,0 +1,26 @@
+model ProductCategory {
+  id           Int                          @id @default(autoincrement())
+  slug         String                       @unique
+  sortOrder    Int                          @default(0)
+  isActive     Boolean                      @default(true)
+  products     Product[]
+  translations ProductCategoryTranslation[]
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+
+  @@index([sortOrder], name: "idx_product_category_sort")
+}
+
+model ProductCategoryTranslation {
+  id                Int             @id @default(autoincrement())
+  productCategoryId Int
+  languageId        String
+  name              String
+  description       String?
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Cascade)
+  language          Language        @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([productCategoryId, languageId], name: "uq_product_category_translation_lang")
+}

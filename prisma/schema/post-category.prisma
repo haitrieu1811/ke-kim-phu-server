@@ -1,0 +1,26 @@
+model PostCategory {
+  id           Int                       @id @default(autoincrement())
+  slug         String                    @unique
+  sortOrder    Int                       @default(0)
+  isActive     Boolean                   @default(true)
+  posts        Post[]
+  translations PostCategoryTranslation[]
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  @@index([sortOrder], name: "idx_post_category_sort")
+}
+
+model PostCategoryTranslation {
+  id             Int          @id @default(autoincrement())
+  postCategoryId Int
+  languageId     String
+  name           String
+  description    String?
+  postCategory   PostCategory @relation(fields: [postCategoryId], references: [id], onDelete: Cascade)
+  language       Language     @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([postCategoryId, languageId], name: "uq_post_category_translation_lang")
+}

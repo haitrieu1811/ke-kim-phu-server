@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config'
 
+import { RoleName } from 'src/generated/prisma/enums.js'
 import ENV_CONFIG from 'src/shared/config.js'
 import { HashingService } from 'src/shared/services/hashing.service.js'
 import { PrismaService } from 'src/shared/services/prisma.service.js'
@@ -17,7 +18,11 @@ const DEFAULT_LANGUAGES = [
 export const seedAdminUser = async () => {
   const userCount = await prisma.user.count()
   if (userCount > 0) {
-    console.log(`DB đã có ${userCount} user, bỏ qua khởi tạo admin.`)
+    await prisma.user.updateMany({
+      where: { username: ENV_CONFIG.ADMIN_USERNAME },
+      data: { role: RoleName.ADMIN },
+    })
+    console.log(`DB đã có ${userCount} user, đã đảm bảo tài khoản admin có vai trò ADMIN.`)
     return null
   }
 
@@ -27,6 +32,7 @@ export const seedAdminUser = async () => {
       name: ENV_CONFIG.ADMIN_NAME,
       username: ENV_CONFIG.ADMIN_USERNAME,
       password: hashedPassword,
+      role: RoleName.ADMIN,
     },
   })
 

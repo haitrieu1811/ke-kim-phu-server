@@ -2,6 +2,9 @@ model Post {
   id           Int               @id @default(autoincrement())
   thumbnail    String?
   isPublished  Boolean           @default(false)
+  showOnHome   Boolean           @default(false)
+  categoryId   Int?
+  category     PostCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   authorId     Int
   author       User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
   translations PostTranslation[]

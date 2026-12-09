@@ -1,4 +1,9 @@
 import z from 'zod'
+import { RoleName } from 'src/generated/prisma/enums.js'
+
+export const UserRoleSchema = z.enum(RoleName, {
+  error: 'Vai trò phải là ADMIN hoặc MANAGER',
+})
 
 export const UserSchema = z.object({
   id: z
@@ -19,8 +24,10 @@ export const UserSchema = z.object({
     .trim()
     .min(1, { error: 'Tên người dùng không được để trống' })
     .max(100, { error: 'Tên người dùng không được vượt quá 100 ký tự' }),
+  role: UserRoleSchema,
   createdAt: z.date({ error: 'Ngày tạo không hợp lệ' }),
   updatedAt: z.date({ error: 'Ngày cập nhật không hợp lệ' }),
 })
 
+export type UserRoleType = z.infer<typeof UserRoleSchema>
 export type UserType = z.infer<typeof UserSchema>

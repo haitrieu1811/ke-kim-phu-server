@@ -1,8 +1,10 @@
 model Language {
   id                  String               @id
   name                String
-  postTranslations    PostTranslation[]
-  productTranslations ProductTranslation[]
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  postTranslations            PostTranslation[]
+  productTranslations         ProductTranslation[]
+  productCategoryTranslations ProductCategoryTranslation[]
+  postCategoryTranslations    PostCategoryTranslation[]
+  createdAt                   DateTime                     @default(now())
+  updatedAt                   DateTime                     @updatedAt
 }

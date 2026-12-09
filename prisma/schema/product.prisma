@@ -5,6 +5,9 @@ model Product {
   basePrice    Int?
   virtualPrice Int?
   isActive     Boolean              @default(true)
+  showOnHome   Boolean              @default(false)
+  categoryId   Int?
+  category     ProductCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   translations ProductTranslation[]
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @updatedAt
