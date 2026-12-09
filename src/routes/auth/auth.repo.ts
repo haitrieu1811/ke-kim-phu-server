@@ -18,6 +18,16 @@ export class AuthRepo {
     })
   }
 
+  updateUser(
+    id: number,
+    data: { name?: string; username?: string; password?: string },
+  ) {
+    return this.prisma.user.update({
+      where: { id },
+      data,
+    })
+  }
+
   createRefreshToken(data: { token: string; userId: number; expiresAt: Date }) {
     return this.prisma.refreshToken.create({
       data,

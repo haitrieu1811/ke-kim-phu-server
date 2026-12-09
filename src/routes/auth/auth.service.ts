@@ -1,7 +1,13 @@
 import { Injectable, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common'
 
 import { AuthRepo } from 'src/routes/auth/auth.repo.js'
-import { LoginBodyType, LogoutBodyType, RefreshTokenBodyType } from 'src/routes/auth/auth.schema.js'
+import {
+  ChangePasswordBodyType,
+  LoginBodyType,
+  LogoutBodyType,
+  RefreshTokenBodyType,
+  UpdateProfileBodyType,
+} from 'src/routes/auth/auth.schema.js'
 import { HashingService } from 'src/shared/services/hashing.service.js'
 import { TokenService } from 'src/shared/services/token.service.js'
 
@@ -106,6 +112,52 @@ export class AuthService {
       }
     } catch {
       throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã đăng xuất')
+    }
+  }
+
+  async getProfile(userId: number) {
+    const user = await this.authRepo.findUserById(userId)
+    if (!user) {
+      throw new UnauthorizedException('Tài khoản không tồn tại')
+    }
+    const { password: _password, ...userWithoutPassword } = user
+    return userWithoutPassword
+  }
+
+  async updateProfile(userId: number, body: UpdateProfileBodyType) {
+    const existing = await this.authRepo.findUserById(userId)
+    if (!existing) {
+      throw new UnauthorizedException('Tài khoản không tồn tại')
+    }
+
+    const updated = await this.authRepo.updateUser(userId, {
+      name: body.name,
+    })
+    const { password: _password, ...userWithoutPassword } = updated
+    return userWithoutPassword
+  }
+
+  async changePassword(userId: number, body: ChangePasswordBodyType) {
+    const user = await this.authRepo.findUserById(userId)
+    if (!user) {
+      throw new UnauthorizedException('Tài khoản không tồn tại')
+    }
+
+    const isCurrentPasswordValid = await this.hashingService.compare(body.currentPassword, user.password)
+    if (!isCurrentPasswordValid) {
+      throw new UnprocessableEntityException([
+        {
+          field: 'currentPassword',
+          message: 'Mật khẩu hiện tại không chính xác',
+        },
+      ])
+    }
+
+    const hashedPassword = await this.hashingService.hash(body.newPassword)
+    await this.authRepo.updateUser(userId, { password: hashedPassword })
+
+    return {
+      message: 'Đổi mật khẩu thành công',
     }
   }
 }
