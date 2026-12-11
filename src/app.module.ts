@@ -4,6 +4,7 @@ import { APP_PIPE } from '@nestjs/core'
 
 import { AppController } from 'src/app.controller.js'
 import { AppService } from 'src/app.service.js'
+import { AnalyticsModule } from 'src/routes/analytics/analytics.module.js'
 import { AuthModule } from 'src/routes/auth/auth.module.js'
 import { BannerModule } from 'src/routes/banner/banner.module.js'
 import { ContactModule } from 'src/routes/contact/contact.module.js'
@@ -29,6 +30,7 @@ import { SharedModule } from 'src/shared/shared.module.js'
     ProductModule,
     PostModule,
     UserModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [

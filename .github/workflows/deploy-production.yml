@@ -40,6 +40,7 @@ jobs:
             git reset --hard origin/main
             echo "${{secrets.ENV_PRODUCTION}}" > .env
             npm i --force
+            npx prisma migrate deploy
             npx prisma generate
             npm run build
             pm2 restart GiaKeKimPhuServer

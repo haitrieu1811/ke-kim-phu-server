@@ -1,0 +1,18 @@
+model PageView {
+  id        Int      @id @default(autoincrement())
+  visitorId String
+  path      String
+  title     String?
+  referrer  String?
+  ip        String?
+  city      String?
+  country   String?
+  userAgent String?
+  device    String   @default("Desktop")
+  browser   String   @default("Other")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([visitorId])
+}
