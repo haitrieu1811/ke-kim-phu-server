@@ -37,6 +37,7 @@ export const ProductTranslationInputSchema = z
 
 export const ProductSchema = z.object({
   id: z.number().int().positive(),
+  slug: z.string().nullable(),
   thumbnail: z.string().nullable(),
   images: z.string().nullable(),
   basePrice: z.number().int().nullable(),
@@ -73,6 +74,7 @@ export const ProductParamsSchema = z.object({
 
 export const CreateProductBodySchema = z
   .object({
+    slug: z.string().trim().max(200).nullable().optional(),
     thumbnail: z.string().trim().nullable().optional(),
     images: z.string().nullable().optional(),
     basePrice: z

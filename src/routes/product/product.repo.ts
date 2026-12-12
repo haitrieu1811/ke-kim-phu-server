@@ -5,6 +5,7 @@ import {
   GetProductsQueryType,
   UpdateProductBodyType,
 } from 'src/routes/product/product.schema.js'
+import { toSlug } from 'src/shared/helpers/slug.helper.js'
 import { PrismaService } from 'src/shared/services/prisma.service.js'
 
 @Injectable()
@@ -43,11 +44,41 @@ export class ProductRepo {
     })
   }
 
-  create(userId: number, data: CreateProductBodyType) {
-    const { translations, ...productData } = data
+  findBySlug(slug: string) {
+    return this.prisma.product.findUnique({
+      where: { slug },
+      include: { translations: true },
+    })
+  }
+
+  private async generateUniqueSlug(baseName: string, excludeId?: number) {
+    const base = toSlug(baseName) || 'san-pham'
+    let candidate = base
+    let counter = 1
+    while (true) {
+      const existing = await this.prisma.product.findUnique({
+        where: { slug: candidate },
+        select: { id: true },
+      })
+      if (!existing || existing.id === excludeId) return candidate
+      candidate = `${base}-${counter++}`
+    }
+  }
+
+  async create(userId: number, data: CreateProductBodyType) {
+    const { translations, slug: customSlug, ...productData } = data
+    const viName =
+      translations.find((t) => t.languageId === 'vi')?.name ||
+      translations[0]?.name ||
+      'san-pham'
+    const slug = await this.generateUniqueSlug(
+      customSlug?.trim() ? customSlug.trim() : viName,
+    )
+
     return this.prisma.product.create({
       data: {
         ...productData,
+        slug,
         userId,
         translations: {
           create: translations.map((tr) => ({
@@ -60,12 +91,26 @@ export class ProductRepo {
     })
   }
 
-  update(id: number, userId: number, data: UpdateProductBodyType) {
-    const { translations, ...productData } = data
+  async update(id: number, userId: number, data: UpdateProductBodyType) {
+    const { translations, slug: customSlug, ...productData } = data
+    let slugUpdate: { slug?: string } = {}
+    if (customSlug !== undefined) {
+      if (customSlug && customSlug.trim()) {
+        slugUpdate = { slug: await this.generateUniqueSlug(customSlug.trim(), id) }
+      } else if (translations && translations.length > 0) {
+        const viName =
+          translations.find((t) => t.languageId === 'vi')?.name ||
+          translations[0]?.name
+        if (viName) {
+          slugUpdate = { slug: await this.generateUniqueSlug(viName, id) }
+        }
+      }
+    }
     return this.prisma.product.update({
       where: { id },
       data: {
         ...productData,
+        ...slugUpdate,
         ...(translations
           ? {
               translations: {

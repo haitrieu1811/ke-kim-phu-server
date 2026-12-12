@@ -136,8 +136,16 @@ export class AnalyticsService {
     return { ok: true }
   }
 
-  async getSummary(params?: { days?: number; search?: string }) {
+  async getSummary(params?: {
+    days?: number
+    from?: string
+    to?: string
+    path?: string
+    search?: string
+    limit?: number
+  }) {
     const days = params?.days
+    const limit = params?.limit ?? 20
     const now = new Date()
     const startOfToday = new Date(
       now.getFullYear(),
@@ -145,13 +153,48 @@ export class AnalyticsService {
       now.getDate(),
     )
 
-    const dateFilter =
-      days && days > 0
-        ? { gte: new Date(now.getTime() - days * 24 * 60 * 60 * 1000) }
-        : undefined
+    let dateFilter: { gte?: Date; lte?: Date } | undefined
+    if (params?.from || params?.to) {
+      dateFilter = {}
+      if (params.from) {
+        const fromDate = new Date(`${params.from}T00:00:00`)
+        if (!Number.isNaN(fromDate.getTime())) dateFilter.gte = fromDate
+      }
+      if (params.to) {
+        const toDate = new Date(`${params.to}T23:59:59.999`)
+        if (!Number.isNaN(toDate.getTime())) dateFilter.lte = toDate
+      } else if (params.from) {
+        const sameDayEnd = new Date(`${params.from}T23:59:59.999`)
+        if (!Number.isNaN(sameDayEnd.getTime())) dateFilter.lte = sameDayEnd
+      }
+    } else if (days && days > 0) {
+      dateFilter = {
+        gte:
+          days === 1
+            ? startOfToday
+            : new Date(now.getTime() - days * 24 * 60 * 60 * 1000),
+      }
+    }
 
     const baseWhere: Record<string, unknown> = {}
     if (dateFilter) baseWhere.createdAt = dateFilter
+    if (params?.path) baseWhere.path = params.path
+
+    const todayWhere: Record<string, unknown> = {
+      createdAt: { gte: startOfToday },
+    }
+    if (params?.path) todayWhere.path = params.path
+
+    const startOf7Days = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - 6,
+    )
+
+    const sevenDayWhere: Record<string, unknown> = {
+      createdAt: { gte: startOf7Days },
+    }
+    if (params?.path) sevenDayWhere.path = params.path
 
     const recentWhere: Record<string, unknown> = { ...baseWhere }
     if (params?.search?.trim()) {
@@ -165,12 +208,6 @@ export class AnalyticsService {
       ]
     }
 
-    const startOf7Days = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - 6,
-    )
-
     const [
       totalViews,
       todayViews,
@@ -179,11 +216,12 @@ export class AnalyticsService {
       deviceGroups,
       topPagesRaw,
       recentViews,
+      recentTotal,
       last7DaysViews,
     ] = await Promise.all([
       this.prisma.pageView.count({ where: baseWhere }),
       this.prisma.pageView.count({
-        where: { createdAt: { gte: startOfToday } },
+        where: todayWhere,
       }),
       this.prisma.pageView.findMany({
         where: baseWhere,
@@ -191,7 +229,7 @@ export class AnalyticsService {
         distinct: ['visitorId'],
       }),
       this.prisma.pageView.findMany({
-        where: { createdAt: { gte: startOfToday } },
+        where: todayWhere,
         select: { visitorId: true },
         distinct: ['visitorId'],
       }),
@@ -210,10 +248,13 @@ export class AnalyticsService {
       this.prisma.pageView.findMany({
         where: recentWhere,
         orderBy: { createdAt: 'desc' },
-        take: 60,
+        take: limit,
+      }),
+      this.prisma.pageView.count({
+        where: recentWhere,
       }),
       this.prisma.pageView.findMany({
-        where: { createdAt: { gte: startOf7Days } },
+        where: sevenDayWhere,
         select: { createdAt: true },
       }),
     ])
@@ -255,6 +296,7 @@ export class AnalyticsService {
       })),
       dailyViews,
       recentViews,
+      recentTotal,
     }
   }
 }

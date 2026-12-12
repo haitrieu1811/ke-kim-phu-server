@@ -82,6 +82,13 @@ export class ProductController {
     }
   }
 
+  @Get('slug/:slug')
+  @ZodSerializerDto(ProductResDto)
+  async findBySlug(@Param('slug') slug: string, @Req() req: Request) {
+    const product = await this.productService.findBySlug(slug)
+    return this.mapProduct(product, this.getOrigin(req))
+  }
+
   @Get(':id')
   @ZodSerializerDto(ProductResDto)
   async findById(@Param() params: ProductParamsDto, @Req() req: Request) {

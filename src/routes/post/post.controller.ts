@@ -65,6 +65,13 @@ export class PostController {
     }
   }
 
+  @Get('slug/:slug')
+  @ZodSerializerDto(PostResDto)
+  async findBySlug(@Param('slug') slug: string, @Req() req: Request) {
+    const post = await this.postService.findBySlug(slug)
+    return this.mapPost(post, this.getOrigin(req))
+  }
+
   @Get(':id')
   @ZodSerializerDto(PostResDto)
   async findById(@Param() params: PostParamsDto, @Req() req: Request) {

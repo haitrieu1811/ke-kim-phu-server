@@ -27,6 +27,14 @@ export class PostService {
     return post
   }
 
+  async findBySlug(slug: string) {
+    const post = await this.postRepo.findBySlug(slug)
+    if (!post || !post.isPublished) {
+      throw new NotFoundException('Không tìm thấy bài viết')
+    }
+    return post
+  }
+
   create(authorId: number, body: CreatePostBodyType) {
     return this.postRepo.create(authorId, body)
   }

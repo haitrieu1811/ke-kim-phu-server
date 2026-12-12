@@ -34,6 +34,7 @@ export const PostTranslationInputSchema = z
 
 export const PostSchema = z.object({
   id: z.number().int().positive(),
+  slug: z.string().nullable(),
   thumbnail: z.string().nullable(),
   isPublished: z.boolean(),
   showOnHome: z.boolean(),
@@ -67,6 +68,7 @@ export const PostParamsSchema = z.object({
 
 export const CreatePostBodySchema = z
   .object({
+    slug: z.string().trim().max(200).nullable().optional(),
     thumbnail: z.string().trim().nullable().optional(),
     isPublished: z
       .boolean({ error: 'Trạng thái xuất bản phải là kiểu boolean' })

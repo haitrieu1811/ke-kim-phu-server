@@ -27,6 +27,14 @@ export class ProductService {
     return product
   }
 
+  async findBySlug(slug: string) {
+    const product = await this.productRepo.findBySlug(slug)
+    if (!product || !product.isActive) {
+      throw new NotFoundException('Không tìm thấy sản phẩm')
+    }
+    return product
+  }
+
   create(userId: number, body: CreateProductBodyType) {
     return this.productRepo.create(userId, body)
   }
