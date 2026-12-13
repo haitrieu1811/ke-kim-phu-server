@@ -10,6 +10,7 @@ export const BannerSchema = z.object({
   pageKey: z.string().nullable(),
   title: z.string().nullable(),
   imageUrl: z.string(),
+  darkImageUrl: z.string().nullable(),
   isActive: z.boolean(),
   sortOrder: z.number().int(),
   createdAt: z.date(),
@@ -52,6 +53,12 @@ export const CreateBannerBodySchema = z
       .string({ error: 'Đường dẫn ảnh phải là chuỗi ký tự' })
       .trim()
       .min(1, { error: 'Đường dẫn ảnh không được để trống' }),
+    darkImageUrl: z
+      .string({ error: 'Đường dẫn ảnh dark mode phải là chuỗi ký tự' })
+      .trim()
+      .min(1, { error: 'Đường dẫn ảnh dark mode không được để trống' })
+      .nullable()
+      .optional(),
     isActive: z
       .boolean({ error: 'Trạng thái hiển thị phải là kiểu boolean' })
       .default(true),
