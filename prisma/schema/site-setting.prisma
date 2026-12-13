@@ -1,0 +1,15 @@
+enum DecorMode {
+  NONE
+  CHRISTMAS
+  TET
+  REUNIFICATION_30_4
+  MID_AUTUMN
+  NATIONAL_DAY_2_9
+  KIM_PHU_BIRTHDAY
+}
+
+model SiteSetting {
+  id        Int       @id @default(1)
+  decorMode DecorMode @default(NONE)
+  updatedAt DateTime  @updatedAt
+}

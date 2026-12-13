@@ -13,6 +13,7 @@ import { PostCategoryModule } from 'src/routes/post-category/post-category.modul
 import { PostModule } from 'src/routes/post/post.module.js'
 import { ProductCategoryModule } from 'src/routes/product-category/product-category.module.js'
 import { ProductModule } from 'src/routes/product/product.module.js'
+import { SiteSettingModule } from 'src/routes/site-setting/site-setting.module.js'
 import { UserModule } from 'src/routes/user/user.module.js'
 import CustomZodValidationPipe from 'src/shared/pipes/custom-zod-validation.pipe.js'
 import { SharedModule } from 'src/shared/shared.module.js'
@@ -31,6 +32,7 @@ import { SharedModule } from 'src/shared/shared.module.js'
     PostModule,
     UserModule,
     AnalyticsModule,
+    SiteSettingModule,
   ],
   controllers: [AppController],
   providers: [

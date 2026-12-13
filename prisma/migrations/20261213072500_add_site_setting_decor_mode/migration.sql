@@ -1,0 +1,6 @@
+-- CreateTable
+CREATE TABLE "SiteSetting" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT DEFAULT 1,
+    "decorMode" TEXT NOT NULL DEFAULT 'NONE',
+    "updatedAt" DATETIME NOT NULL
+);
