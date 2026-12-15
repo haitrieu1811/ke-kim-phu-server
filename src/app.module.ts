@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
 import { APP_PIPE } from '@nestjs/core'
+import { ScheduleModule } from '@nestjs/schedule'
 
 import { AppController } from 'src/app.controller.js'
 import { AppService } from 'src/app.service.js'
+import { BackupDBCronjob } from 'src/cronjobs/backup-db.cronjob.js'
 import { AnalyticsModule } from 'src/routes/analytics/analytics.module.js'
 import { AuthModule } from 'src/routes/auth/auth.module.js'
 import { BannerModule } from 'src/routes/banner/banner.module.js'
@@ -21,6 +23,7 @@ import { SharedModule } from 'src/shared/shared.module.js'
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
     SharedModule,
     AuthModule,
     MediaModule,
@@ -37,6 +40,7 @@ import { SharedModule } from 'src/shared/shared.module.js'
   controllers: [AppController],
   providers: [
     AppService,
+    BackupDBCronjob,
     {
       provide: APP_PIPE,
       useClass: CustomZodValidationPipe,
