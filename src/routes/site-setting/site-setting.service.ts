@@ -19,19 +19,30 @@ export class SiteSettingService {
   }
 
   async updateDecorMode(body: UpdateDecorModeBodyType) {
+    const updateData = {
+      ...(body.decorMode !== undefined ? { decorMode: body.decorMode } : {}),
+      ...(body.showDecorInDashboard !== undefined
+        ? { showDecorInDashboard: body.showDecorInDashboard }
+        : {}),
+      ...(body.facebookUrl !== undefined ? { facebookUrl: body.facebookUrl } : {}),
+      ...(body.tiktokUrl !== undefined ? { tiktokUrl: body.tiktokUrl } : {}),
+      ...(body.youtubeUrl !== undefined ? { youtubeUrl: body.youtubeUrl } : {}),
+      ...(body.hotlineNumber !== undefined ? { hotlineNumber: body.hotlineNumber } : {}),
+      ...(body.hotlineText !== undefined ? { hotlineText: body.hotlineText } : {}),
+      ...(body.zaloNumber !== undefined ? { zaloNumber: body.zaloNumber } : {}),
+      ...(body.address !== undefined ? { address: body.address } : {}),
+      ...(body.email !== undefined ? { email: body.email } : {}),
+    }
+
     return this.prisma.siteSetting.upsert({
       where: { id: 1 },
       create: {
         id: 1,
         decorMode: body.decorMode ?? DecorMode.NONE,
         showDecorInDashboard: body.showDecorInDashboard ?? false,
+        ...updateData,
       },
-      update: {
-        ...(body.decorMode !== undefined ? { decorMode: body.decorMode } : {}),
-        ...(body.showDecorInDashboard !== undefined
-          ? { showDecorInDashboard: body.showDecorInDashboard }
-          : {}),
-      },
+      update: updateData,
     })
   }
 }

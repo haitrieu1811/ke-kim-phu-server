@@ -12,5 +12,13 @@ model SiteSetting {
   id                   Int       @id @default(1)
   decorMode            DecorMode @default(NONE)
   showDecorInDashboard Boolean   @default(false)
+  facebookUrl          String    @default("https://www.facebook.com/kimphu.kesatnoithatcongnghiep")
+  tiktokUrl            String    @default("https://www.tiktok.com/@kimphu.kesatnoithatcn")
+  youtubeUrl           String    @default("https://www.youtube.com/@giakekimphu")
+  hotlineNumber        String    @default("0971069294")
+  hotlineText          String    @default("097 106 92 94")
+  zaloNumber           String    @default("0971069294")
+  address              String    @default("327/27 Hà Huy Giáp, Phường Thới An, TP.HCM")
+  email                String    @default("info.kesatkimphu@gmail.com")
   updatedAt            DateTime  @updatedAt
 }
