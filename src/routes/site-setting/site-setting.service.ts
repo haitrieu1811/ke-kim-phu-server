@@ -21,8 +21,17 @@ export class SiteSettingService {
   async updateDecorMode(body: UpdateDecorModeBodyType) {
     return this.prisma.siteSetting.upsert({
       where: { id: 1 },
-      create: { id: 1, decorMode: body.decorMode },
-      update: { decorMode: body.decorMode },
+      create: {
+        id: 1,
+        decorMode: body.decorMode ?? DecorMode.NONE,
+        showDecorInDashboard: body.showDecorInDashboard ?? false,
+      },
+      update: {
+        ...(body.decorMode !== undefined ? { decorMode: body.decorMode } : {}),
+        ...(body.showDecorInDashboard !== undefined
+          ? { showDecorInDashboard: body.showDecorInDashboard }
+          : {}),
+      },
     })
   }
 }

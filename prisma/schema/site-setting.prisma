@@ -9,7 +9,8 @@ enum DecorMode {
 }
 
 model SiteSetting {
-  id        Int       @id @default(1)
-  decorMode DecorMode @default(NONE)
-  updatedAt DateTime  @updatedAt
+  id                   Int       @id @default(1)
+  decorMode            DecorMode @default(NONE)
+  showDecorInDashboard Boolean   @default(false)
+  updatedAt            DateTime  @updatedAt
 }
