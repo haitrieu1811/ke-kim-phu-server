@@ -21,6 +21,11 @@ export class AnalyticsController {
     return this.analyticsService.track(body, req)
   }
 
+  @Post('heartbeat')
+  heartbeat(@Body() body: { visitorId?: string }) {
+    return this.analyticsService.heartbeat(body?.visitorId || '')
+  }
+
   @Get('summary')
   @UseGuards(AccessTokenGuard)
   getSummary(

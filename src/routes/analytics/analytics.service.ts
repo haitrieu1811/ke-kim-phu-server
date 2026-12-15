@@ -111,7 +111,28 @@ export class AnalyticsService {
     return { city: null, country: null }
   }
 
+  private readonly activeVisitors = new Map<string, number>()
+  private readonly ONLINE_WINDOW_MS = 60 * 1000
+
+  heartbeat(visitorId: string) {
+    if (visitorId?.trim()) {
+      this.activeVisitors.set(visitorId.trim(), Date.now())
+    }
+    return { ok: true, onlineVisitors: this.getOnlineCount() }
+  }
+
+  getOnlineCount() {
+    const cutoff = Date.now() - this.ONLINE_WINDOW_MS
+    for (const [id, lastSeen] of this.activeVisitors.entries()) {
+      if (lastSeen < cutoff) {
+        this.activeVisitors.delete(id)
+      }
+    }
+    return this.activeVisitors.size
+  }
+
   async track(body: TrackPageViewBodyType, req: Request) {
+    this.heartbeat(body.visitorId)
     const userAgent = req.headers['user-agent'] || ''
     const ip = extractClientIp(req)
     const device = detectDevice(userAgent)
@@ -218,6 +239,7 @@ export class AnalyticsService {
       recentViews,
       recentTotal,
       last7DaysViews,
+      periodTimestamps,
     ] = await Promise.all([
       this.prisma.pageView.count({ where: baseWhere }),
       this.prisma.pageView.count({
@@ -257,6 +279,10 @@ export class AnalyticsService {
         where: sevenDayWhere,
         select: { createdAt: true },
       }),
+      this.prisma.pageView.findMany({
+        where: baseWhere,
+        select: { createdAt: true },
+      }),
     ])
 
     const dailyMap = new Map<string, number>()
@@ -284,12 +310,29 @@ export class AnalyticsService {
       }
     }
 
+    const timeOfDayStats = {
+      morning: 0, // Sáng: 05:00 - 11:59
+      noon: 0, // Trưa: 12:00 - 13:59
+      afternoon: 0, // Chiều: 14:00 - 17:59
+      evening: 0, // Tối: 18:00 - 04:59
+    }
+    for (const row of periodTimestamps) {
+      const d = new Date(row.createdAt)
+      const vnHour = (d.getUTCHours() + 7) % 24
+      if (vnHour >= 5 && vnHour < 12) timeOfDayStats.morning++
+      else if (vnHour >= 12 && vnHour < 14) timeOfDayStats.noon++
+      else if (vnHour >= 14 && vnHour < 18) timeOfDayStats.afternoon++
+      else timeOfDayStats.evening++
+    }
+
     return {
       totalViews,
       todayViews,
       uniqueVisitors: uniqueVisitorsRaw.length,
       todayUniqueVisitors: todayUniqueRaw.length,
+      onlineVisitors: this.getOnlineCount(),
       deviceStats,
+      timeOfDayStats,
       topPages: topPagesRaw.map((p) => ({
         path: p.path,
         views: p._count.id,
