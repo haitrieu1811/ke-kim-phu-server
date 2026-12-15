@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import type { Request } from 'express'
 import { PrismaService } from 'src/shared/services/prisma.service.js'
+import { AnalyticsGateway } from './analytics.gateway.js'
 import type { TrackPageViewBodyType } from './analytics.schema.js'
 
 function detectDevice(ua: string): 'Mobile' | 'Tablet' | 'Desktop' {
@@ -54,7 +55,10 @@ export class AnalyticsService {
     { city: string | null; country: string | null }
   >()
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly analyticsGateway: AnalyticsGateway,
+  ) {}
 
   private async lookupLocation(
     rawIp: string,
@@ -122,13 +126,7 @@ export class AnalyticsService {
   }
 
   getOnlineCount() {
-    const cutoff = Date.now() - this.ONLINE_WINDOW_MS
-    for (const [id, lastSeen] of this.activeVisitors.entries()) {
-      if (lastSeen < cutoff) {
-        this.activeVisitors.delete(id)
-      }
-    }
-    return this.activeVisitors.size
+    return this.analyticsGateway.getOnlineCount()
   }
 
   async track(body: TrackPageViewBodyType, req: Request) {

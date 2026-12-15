@@ -8,6 +8,7 @@ model User {
   username            String               @unique
   password            String
   name                String
+  avatar              String?
   role                RoleName             @default(MANAGER)
   posts               Post[]
   products            Product[]

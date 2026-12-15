@@ -24,6 +24,12 @@ export const UserSchema = z.object({
     .trim()
     .min(1, { error: 'Tên người dùng không được để trống' })
     .max(100, { error: 'Tên người dùng không được vượt quá 100 ký tự' }),
+  avatar: z
+    .string({ error: 'Đường dẫn ảnh đại diện phải là chuỗi ký tự' })
+    .trim()
+    .max(500, { error: 'Đường dẫn ảnh đại diện tối đa 500 ký tự' })
+    .nullable()
+    .optional(),
   role: UserRoleSchema,
   createdAt: z.date({ error: 'Ngày tạo không hợp lệ' }),
   updatedAt: z.date({ error: 'Ngày cập nhật không hợp lệ' }),

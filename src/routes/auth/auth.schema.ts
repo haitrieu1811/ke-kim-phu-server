@@ -39,6 +39,7 @@ export const LogoutResSchema = z.object({
 
 export const UpdateProfileBodySchema = UserSchema.pick({
   name: true,
+  avatar: true,
 }).strict()
 
 export const ChangePasswordBodySchema = z

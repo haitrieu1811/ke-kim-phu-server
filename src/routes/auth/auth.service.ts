@@ -132,6 +132,7 @@ export class AuthService {
 
     const updated = await this.authRepo.updateUser(userId, {
       name: body.name,
+      ...(body.avatar !== undefined ? { avatar: body.avatar } : {}),
     })
     const { password: _password, ...userWithoutPassword } = updated
     return userWithoutPassword
