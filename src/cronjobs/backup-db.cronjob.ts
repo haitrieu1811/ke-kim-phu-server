@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
 import fs from 'fs'
 import path from 'path'
@@ -10,19 +10,36 @@ import { PrismaService } from 'src/shared/services/prisma.service.js'
 const RETENTION_DAYS = 30
 
 @Injectable()
-export class BackupDBCronjob {
+export class BackupDBCronjob implements OnModuleInit {
   private readonly logger = new Logger(BackupDBCronjob.name)
 
   constructor(private readonly prisma: PrismaService) {}
 
-  private getBackupConfig() {
-    const isProd = process.env.NODE_ENV === 'production'
-    const dbPath =
-      process.env.BACKUP_DB_PATH || (isProd ? '/home/trieu/data/production.db' : path.resolve(process.cwd(), 'dev.db'))
-    const backupDir =
-      process.env.BACKUP_DIR || (isProd ? '/home/trieu/data/backups' : path.resolve(process.cwd(), 'backups'))
+  onModuleInit() {
+    const { dbPath, backupDir } = this.getBackupConfig()
+    this.logger.log(`Đã khởi tạo cronjob backup DB | dbPath=${dbPath} | backupDir=${backupDir}`)
+  }
 
-    return { dbPath, backupDir }
+  private getBackupConfig() {
+    let resolvedDbPath = process.env.BACKUP_DB_PATH
+
+    if (!resolvedDbPath && process.env.DATABASE_URL?.startsWith('file:')) {
+      const raw = process.env.DATABASE_URL.replace(/^file:/, '')
+      resolvedDbPath = path.isAbsolute(raw) ? raw : path.resolve(process.cwd(), raw)
+    }
+
+    if (!resolvedDbPath) {
+      const prodPath = '/home/trieu/data/production.db'
+      resolvedDbPath =
+        process.env.NODE_ENV === 'production' || fs.existsSync(prodPath)
+          ? prodPath
+          : path.resolve(process.cwd(), 'dev.db')
+    }
+
+    const backupDir =
+      process.env.BACKUP_DIR || path.join(path.dirname(resolvedDbPath), 'backups')
+
+    return { dbPath: resolvedDbPath, backupDir }
   }
 
   private formatTimestamp(date: Date) {
