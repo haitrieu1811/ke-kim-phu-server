@@ -16,6 +16,7 @@ export class ContactService {
     email: string | null
     interestedProducts: string
     note: string | null
+    imageUrl: string | null
     isRead: boolean
     createdAt: Date
     updatedAt: Date
@@ -44,6 +45,7 @@ export class ContactService {
         email: body.email?.trim() || null,
         interestedProducts: JSON.stringify(body.interestedProducts),
         note: body.note?.trim() || null,
+        imageUrl: body.imageUrl?.trim() || null,
       },
     })
     return this.formatContact(created)

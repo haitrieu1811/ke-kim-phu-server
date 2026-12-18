@@ -6,7 +6,7 @@ export const CreateContactBodySchema = z.object({
   fullName: z
     .string({ message: 'Họ và tên không được để trống' })
     .trim()
-    .min(2, { message: 'Họ và tên phải có ít nhất 2 ký tự' })
+    .min(1, { message: 'Họ và tên không được để trống' })
     .max(120, { message: 'Họ và tên không được vượt quá 120 ký tự' }),
   phone: z
     .string({ message: 'Số điện thoại không được để trống' })
@@ -25,6 +25,7 @@ export const CreateContactBodySchema = z.object({
     .array(z.string().trim().min(1))
     .min(1, { message: 'Vui lòng chọn ít nhất 1 sản phẩm quan tâm' }),
   note: z.string().trim().max(1000).optional().or(z.literal('')),
+  imageUrl: z.string().trim().max(500).optional().or(z.literal('')),
 })
 
 export const UpdateContactReadBodySchema = z.object({

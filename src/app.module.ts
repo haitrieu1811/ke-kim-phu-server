@@ -6,6 +6,8 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { AppController } from 'src/app.controller.js'
 import { AppService } from 'src/app.service.js'
 import { BackupDBCronjob } from 'src/cronjobs/backup-db.cronjob.js'
+import { CleanupRefreshTokensCronjob } from 'src/cronjobs/cleanup-refresh-tokens.cronjob.js'
+import { CleanupUploadsCronjob } from 'src/cronjobs/cleanup-uploads.cronjob.js'
 import { AnalyticsModule } from 'src/routes/analytics/analytics.module.js'
 import { AuthModule } from 'src/routes/auth/auth.module.js'
 import { BannerModule } from 'src/routes/banner/banner.module.js'
@@ -41,6 +43,8 @@ import { SharedModule } from 'src/shared/shared.module.js'
   providers: [
     AppService,
     BackupDBCronjob,
+    CleanupRefreshTokensCronjob,
+    CleanupUploadsCronjob,
     {
       provide: APP_PIPE,
       useClass: CustomZodValidationPipe,

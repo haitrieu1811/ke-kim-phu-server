@@ -5,6 +5,7 @@ model ContactRequest {
   email              String?
   interestedProducts String   // JSON array string of selected product labels/ids
   note               String?
+  imageUrl           String?
   isRead             Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
